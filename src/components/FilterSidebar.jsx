@@ -1,3 +1,4 @@
+
 import React from 'react'
 import { X } from 'lucide-react'
 import { categories, colors } from '../data/products.js'
@@ -14,7 +15,7 @@ export default function FilterSidebar({
 }) {
   // Price range for Sarika Fashions products
   const MIN_PRICE = 1
-  const MAX_PRICE = 1000
+  const MAX_PRICE = 100000
   const PRICE_STEP = 50
 
   const currentMaxPrice = Math.min(
@@ -29,10 +30,7 @@ export default function FilterSidebar({
           mobileOpen ? 'is-open' : ''
         }`}
       >
-
-        {/* =========================================
-            MOBILE HEADER
-            ========================================= */}
+        {/* MOBILE HEADER */}
         <div className="filter-sidebar-mobile-header mobile-only">
           <h3>Filters</h3>
 
@@ -45,9 +43,7 @@ export default function FilterSidebar({
           </button>
         </div>
 
-        {/* =========================================
-            CATEGORY
-            ========================================= */}
+        {/* CATEGORY */}
         <div className="filter-group">
           <div className="filter-group-header">
             <h4>Category</h4>
@@ -69,9 +65,7 @@ export default function FilterSidebar({
               <input
                 type="checkbox"
                 checked={filters.categories.includes(cat.id)}
-                onChange={() =>
-                  onCategoryToggle(cat.id)
-                }
+                onChange={() => onCategoryToggle(cat.id)}
               />
 
               <span>{cat.name}</span>
@@ -79,9 +73,7 @@ export default function FilterSidebar({
           ))}
         </div>
 
-        {/* =========================================
-            PRICE
-            ========================================= */}
+        {/* PRICE */}
         <div className="filter-group">
           <h4>Price</h4>
 
@@ -109,9 +101,7 @@ export default function FilterSidebar({
           </div>
         </div>
 
-        {/* =========================================
-            COLOR
-            ========================================= */}
+        {/* COLOR */}
         <div className="filter-group">
           <h4>Color</h4>
 
@@ -130,9 +120,7 @@ export default function FilterSidebar({
                   style={{
                     backgroundColor: c.hex,
                   }}
-                  onClick={() =>
-                    onColorToggle(c.id)
-                  }
+                  onClick={() => onColorToggle(c.id)}
                   aria-label={`Filter by ${c.name}`}
                   title={c.name}
                 />
@@ -140,9 +128,7 @@ export default function FilterSidebar({
             })}
           </div>
 
-          {/* =========================================
-              SELECTED COLORS
-              ========================================= */}
+          {/* SELECTED COLORS */}
           {filters.colors.length > 0 && (
             <div className="selected-color-names">
               {filters.colors.map((colorId) => {
@@ -163,9 +149,7 @@ export default function FilterSidebar({
           )}
         </div>
 
-        {/* =========================================
-            MOBILE APPLY
-            ========================================= */}
+        {/* MOBILE APPLY */}
         <button
           type="button"
           className="btn btn-primary btn-block mobile-only"
@@ -175,9 +159,7 @@ export default function FilterSidebar({
         </button>
       </aside>
 
-      {/* =========================================
-          MOBILE OVERLAY
-          ========================================= */}
+      {/* MOBILE OVERLAY */}
       {mobileOpen && (
         <div
           className="filter-sidebar-overlay mobile-only"

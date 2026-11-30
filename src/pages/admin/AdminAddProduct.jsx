@@ -1,26 +1,10 @@
+
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UploadCloud, X } from 'lucide-react'
-import { categories, colors } from '../../data/products.js'
+import { colors } from '../../data/products.js'
 import './AdminAddProduct.css'
 
-/*
-  IMPORTANT:
-  Use the same hostname as the frontend.
-
-  If frontend is:
-  http://localhost:5173
-  backend becomes:
-  https://sarika-fashions-backend-rfwh.onrender.com/api
-
-  If frontend is:
-  http://127.0.0.1:5173
-  backend becomes:
-  ${import.meta.env.VITE_API_URL}
-
-  This prevents localhost / 127.0.0.1
-  session-cookie mismatch.
-*/
 const API_BASE =
   import.meta.env.VITE_API_URL ||
   'https://sarika-fashions-backend-rfwh.onrender.com/api'
@@ -53,10 +37,7 @@ export default function AdminAddProduct() {
     }))
   }
 
-  // =========================
   // IMAGE SELECT
-  // =========================
-
   const handleImageSelect = (e) => {
     const files = Array.from(e.target.files || [])
 
@@ -79,14 +60,10 @@ export default function AdminAddProduct() {
 
     setImages((prev) => [...prev, ...newImages])
     setError('')
-
     e.target.value = ''
   }
 
-  // =========================
   // REMOVE IMAGE
-  // =========================
-
   const removeImage = (index) => {
     setImages((prev) => {
       const target = prev[index]
@@ -99,10 +76,7 @@ export default function AdminAddProduct() {
     })
   }
 
-  // =========================
   // CLEANUP PREVIEW URLS
-  // =========================
-
   useEffect(() => {
     return () => {
       images.forEach((img) => {
@@ -113,27 +87,22 @@ export default function AdminAddProduct() {
     }
   }, [])
 
-  // =========================
   // SUBMIT PRODUCT
-  // =========================
-
   const handleSubmit = async (e) => {
     e.preventDefault()
 
     setError('')
     setSuccess('')
 
-    // =========================
     // VALIDATION
-    // =========================
 
     if (!form.name.trim()) {
       setError('Please enter the product name.')
       return
     }
 
-    if (!form.category) {
-      setError('Please select a category.')
+    if (!form.category.trim()) {
+      setError('Please enter a category name.')
       return
     }
 
@@ -157,83 +126,35 @@ export default function AdminAddProduct() {
 
       const formData = new FormData()
 
-      // =========================
       // PRODUCT DETAILS
-      // =========================
 
-      formData.append(
-        'name',
-        form.name.trim()
-      )
-
-      formData.append(
-        'category',
-        form.category
-      )
-
-      formData.append(
-        'price',
-        form.price
-      )
+      formData.append('name', form.name.trim())
+      formData.append('category', form.category.trim())
+      formData.append('price', form.price)
 
       if (form.originalPrice) {
-        formData.append(
-          'old_price',
-          form.originalPrice
-        )
+        formData.append('old_price', form.originalPrice)
       }
 
       formData.append(
         'stock',
-        form.stock !== ''
-          ? form.stock
-          : '0'
+        form.stock !== '' ? form.stock : '0'
       )
 
       if (form.description.trim()) {
-        formData.append(
-          'description',
-          form.description.trim()
-        )
+        formData.append('description', form.description.trim())
       }
 
-      /*
-        These fields are kept in the UI,
-        but are not sent because your current
-        products table does not contain them.
-      */
-
-      // =========================
       // IMAGES
-      // =========================
-      //
-      // Flask expects:
-      //
-      // image
-      // image2
-      // image3
-      // image4
-      //
-      // NOT:
-      //
-      // images
-      //
 
       images.forEach((image, index) => {
         const fieldName =
-          index === 0
-            ? 'image'
-            : `image${index + 1}`
+          index === 0 ? 'image' : `image${index + 1}`
 
-        formData.append(
-          fieldName,
-          image.file
-        )
+        formData.append(fieldName, image.file)
       })
 
-      // =========================
       // DEBUG
-      // =========================
 
       console.log(
         'Adding product using API:',
@@ -245,27 +166,13 @@ export default function AdminAddProduct() {
         window.location.hostname
       )
 
-      console.log(
-        'Sending admin credentials:',
-        'credentials: include'
-      )
-
-      // =========================
       // SEND TO FLASK
-      // =========================
 
       const response = await fetch(
         `${API_BASE}/products`,
         {
           method: 'POST',
-
-          /*
-            VERY IMPORTANT:
-            This sends the Flask session cookie
-            created during admin login.
-          */
           credentials: 'include',
-
           body: formData,
         }
       )
@@ -286,9 +193,7 @@ export default function AdminAddProduct() {
         data
       )
 
-      // =========================
       // AUTH ERROR
-      // =========================
 
       if (response.status === 401) {
         throw new Error(
@@ -296,43 +201,25 @@ export default function AdminAddProduct() {
         )
       }
 
-      // =========================
-      // OTHER SERVER ERROR
-      // =========================
+      // SERVER ERROR
 
       if (!response.ok) {
         throw new Error(
-          data.message ||
-            'Failed to add product.'
+          data.message || 'Failed to add product.'
         )
       }
 
-      // =========================
       // SUCCESS CHECK
-      // =========================
-      //
-      // Correct backend format:
-      //
-      // {
-      //   "success": true,
-      //   ...
-      // }
-      //
 
       if (data.success !== true) {
         throw new Error(
-          data.message ||
-            'Failed to add product.'
+          data.message || 'Failed to add product.'
         )
       }
 
-      // =========================
       // SUCCESS
-      // =========================
 
-      setSuccess(
-        'Product added successfully!'
-      )
+      setSuccess('Product added successfully!')
 
       setForm(EMPTY_FORM)
 
@@ -344,29 +231,23 @@ export default function AdminAddProduct() {
 
       setImages([])
 
-      // Go back to products after success
       setTimeout(() => {
         navigate('/admin/products')
       }, 1000)
 
     } catch (err) {
-      console.error(
-        'Add product error:',
-        err
-      )
+      console.error('Add product error:', err)
 
       setError(
         err.message ||
-          'Something went wrong while adding the product.'
+        'Something went wrong while adding the product.'
       )
     } finally {
       setSaving(false)
     }
   }
 
-  // =========================
   // RENDER
-  // =========================
 
   return (
     <div className="admin-add-product-page">
@@ -422,7 +303,6 @@ export default function AdminAddProduct() {
           <div className="admin-form-grid">
 
             <div className="admin-form-group">
-
               <label>Product Name *</label>
 
               <input
@@ -432,52 +312,23 @@ export default function AdminAddProduct() {
                 placeholder="Enter product name"
                 required
               />
-
             </div>
 
-            <div className="admin-form-group">
+            {/* CUSTOM CATEGORY INPUT */}
 
+            <div className="admin-form-group">
               <label>Category *</label>
 
-              <select
+              <input
+                type="text"
                 value={form.category}
                 onChange={update('category')}
+                placeholder="Enter any category name"
                 required
-              >
-
-                <option value="">
-                  Select category
-                </option>
-
-                {Array.isArray(categories) &&
-                  categories.map((category) => {
-
-                    const categoryValue =
-                      typeof category === 'object'
-                        ? category.name
-                        : category
-
-                    const categoryKey =
-                      typeof category === 'object'
-                        ? category.id
-                        : category
-
-                    return (
-                      <option
-                        key={categoryKey}
-                        value={categoryValue}
-                      >
-                        {categoryValue}
-                      </option>
-                    )
-                  })}
-
-              </select>
-
+              />
             </div>
 
             <div className="admin-form-group">
-
               <label>Price *</label>
 
               <input
@@ -489,11 +340,9 @@ export default function AdminAddProduct() {
                 placeholder="₹0"
                 required
               />
-
             </div>
 
             <div className="admin-form-group">
-
               <label>Original Price</label>
 
               <input
@@ -504,11 +353,9 @@ export default function AdminAddProduct() {
                 onChange={update('originalPrice')}
                 placeholder="₹0"
               />
-
             </div>
 
             <div className="admin-form-group">
-
               <label>Stock</label>
 
               <input
@@ -518,25 +365,19 @@ export default function AdminAddProduct() {
                 onChange={update('stock')}
                 placeholder="0"
               />
-
             </div>
 
             <div className="admin-form-group">
-
               <label>Color</label>
 
               <select
                 value={form.color}
                 onChange={update('color')}
               >
-
-                <option value="">
-                  Select color
-                </option>
+                <option value="">Select color</option>
 
                 {Array.isArray(colors) &&
                   colors.map((color) => {
-
                     const colorValue =
                       typeof color === 'object'
                         ? color.name
@@ -556,13 +397,10 @@ export default function AdminAddProduct() {
                       </option>
                     )
                   })}
-
               </select>
-
             </div>
 
             <div className="admin-form-group">
-
               <label>Fabric</label>
 
               <input
@@ -571,11 +409,9 @@ export default function AdminAddProduct() {
                 onChange={update('fabric')}
                 placeholder="e.g. Silk, Cotton"
               />
-
             </div>
 
             <div className="admin-form-group">
-
               <label>Discount</label>
 
               <input
@@ -586,13 +422,11 @@ export default function AdminAddProduct() {
                 onChange={update('discount')}
                 placeholder="0%"
               />
-
             </div>
 
           </div>
 
           <div className="admin-form-group">
-
             <label>Description</label>
 
             <textarea
@@ -601,7 +435,6 @@ export default function AdminAddProduct() {
               onChange={update('description')}
               placeholder="Enter product description..."
             />
-
           </div>
 
         </div>
@@ -631,12 +464,10 @@ export default function AdminAddProduct() {
               borderRadius: 12,
               padding: 24,
               textAlign: 'center',
-              cursor:
-                images.length >= 4
-                  ? 'not-allowed'
-                  : 'pointer',
-              opacity:
-                images.length >= 4 ? 0.6 : 1,
+              cursor: images.length >= 4
+                ? 'not-allowed'
+                : 'pointer',
+              opacity: images.length >= 4 ? 0.6 : 1,
             }}
           >
 
@@ -668,17 +499,15 @@ export default function AdminAddProduct() {
               onChange={handleImageSelect}
               style={{
                 width: '100%',
-                cursor:
-                  images.length >= 4
-                    ? 'not-allowed'
-                    : 'pointer',
+                cursor: images.length >= 4
+                  ? 'not-allowed'
+                  : 'pointer',
               }}
             />
 
           </div>
 
           {images.length > 0 && (
-
             <div
               style={{
                 display: 'grid',
@@ -690,7 +519,6 @@ export default function AdminAddProduct() {
             >
 
               {images.map((image, index) => (
-
                 <div
                   key={`${image.name}-${index}`}
                   style={{
@@ -715,9 +543,7 @@ export default function AdminAddProduct() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      removeImage(index)
-                    }
+                    onClick={() => removeImage(index)}
                     aria-label="Remove image"
                     style={{
                       position: 'absolute',
@@ -751,9 +577,7 @@ export default function AdminAddProduct() {
                   >
 
                     {index === 0 && (
-                      <strong>
-                        Main Image •{' '}
-                      </strong>
+                      <strong>Main Image • </strong>
                     )}
 
                     {image.name}
@@ -761,11 +585,9 @@ export default function AdminAddProduct() {
                   </div>
 
                 </div>
-
               ))}
 
             </div>
-
           )}
 
         </div>
@@ -784,9 +606,7 @@ export default function AdminAddProduct() {
           <button
             type="button"
             className="admin-secondary-button"
-            onClick={() =>
-              navigate('/admin/products')
-            }
+            onClick={() => navigate('/admin/products')}
             disabled={saving}
           >
             Cancel
@@ -809,5 +629,3 @@ export default function AdminAddProduct() {
     </div>
   )
 }
-
-

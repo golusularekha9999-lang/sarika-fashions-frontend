@@ -1,3 +1,4 @@
+
 import SarikaLoader from '../components/Loader.jsx'
 import React, {
   useEffect,
@@ -23,11 +24,38 @@ const API_BASE =
   'https://sarika-fashions-backend-rfwh.onrender.com/api'
 
 // ============================================================
+// PRICE RANGE
+// ============================================================
+
+const MIN_PRICE = 1
+const MAX_PRICE = 100000
+
+// ============================================================
+// CATEGORY NORMALIZATION
+// ============================================================
+
+const normalizeCategory = (category) => {
+  const normalized = String(category || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]/g, '')
+
+  // Handle the Khadi/Kadhi spelling difference
+  if (
+    normalized === 'kadhicotton' ||
+    normalized === 'khadicotton'
+  ) {
+    return 'khadicotton'
+  }
+
+  return normalized
+}
+
+// ============================================================
 // COLOR DETECTION
 // ============================================================
 
 const getProductColors = (product) => {
-  // If backend already provides colors, use them
   if (
     Array.isArray(product.colors) &&
     product.colors.length > 0
@@ -35,7 +63,6 @@ const getProductColors = (product) => {
     return product.colors
   }
 
-  // If backend provides a single color field
   if (product.color) {
     const backendColor = String(product.color)
       .toLowerCase()
@@ -51,10 +78,6 @@ const getProductColors = (product) => {
       return [matchedColor.id]
     }
   }
-
-  // ============================================================
-  // FALLBACK: Detect color from product information
-  // ============================================================
 
   const text = [
     product.name,
@@ -109,16 +132,17 @@ export default function Shop() {
       ? [initialCategory]
       : [],
     colors: [],
-    minPrice: 1,
-    maxPrice: 1000,
+    minPrice: MIN_PRICE,
+    maxPrice: MAX_PRICE,
   })
 
   const [sortBy, setSortBy] = useState('newest')
+
   const [mobileFiltersOpen, setMobileFiltersOpen] =
     useState(false)
 
   // ============================================================
-  // LOAD PRODUCTS
+  // LOAD PRODUCTS FROM BACKEND
   // ============================================================
 
   useEffect(() => {
@@ -186,10 +210,6 @@ export default function Shop() {
             return {
               ...product,
 
-              // ==================================================
-              // STANDARD PRODUCT FIELDS
-              // ==================================================
-
               id: productId,
 
               name: productName,
@@ -212,8 +232,7 @@ export default function Shop() {
 
               category: productCategory,
 
-              description:
-                productDescription,
+              description: productDescription,
 
               discount:
                 oldPrice > productPrice
@@ -244,6 +263,7 @@ export default function Shop() {
           })
 
         setProducts(formattedProducts)
+
       } catch (err) {
         console.error(
           'Product loading error:',
@@ -253,6 +273,7 @@ export default function Shop() {
         setError(
           'Unable to load products.'
         )
+
       } finally {
         setLoading(false)
       }
@@ -303,30 +324,36 @@ export default function Shop() {
     setFilters({
       categories: [],
       colors: [],
-      minPrice: 1,
-      maxPrice: 1000,
+      minPrice: MIN_PRICE,
+      maxPrice: MAX_PRICE,
     })
   }
 
   // ============================================================
-  // FILTER + SORT
+  // FILTER + SORT PRODUCTS
   // ============================================================
 
   const filtered = useMemo(() => {
     let result = products.filter(
       (product) => {
+
         // ------------------------------------------------------
-        // CATEGORY
+        // CATEGORY MATCHING
         // ------------------------------------------------------
+
+        const productCategoryKey =
+          normalizeCategory(product.category)
 
         const matchesCategory =
           filters.categories.length === 0 ||
-          filters.categories.includes(
-            product.category
+          filters.categories.some(
+            (selectedCategory) =>
+              normalizeCategory(selectedCategory) ===
+              productCategoryKey
           )
 
         // ------------------------------------------------------
-        // COLOR
+        // COLOR MATCHING
         // ------------------------------------------------------
 
         const matchesColor =
@@ -339,20 +366,18 @@ export default function Shop() {
           )
 
         // ------------------------------------------------------
-        // PRICE
+        // PRICE MATCHING
         // ------------------------------------------------------
 
         const productPrice =
           Number(product.price)
 
         const matchesPrice =
-          productPrice >=
-            filters.minPrice &&
-          productPrice <=
-            filters.maxPrice
+          productPrice >= filters.minPrice &&
+          productPrice <= filters.maxPrice
 
         // ------------------------------------------------------
-        // SEARCH
+        // SEARCH MATCHING
         // ------------------------------------------------------
 
         const productName =
@@ -367,12 +392,8 @@ export default function Shop() {
 
         const matchesSearch =
           !searchQuery ||
-          productName.includes(
-            searchQuery
-          ) ||
-          productDescription.includes(
-            searchQuery
-          )
+          productName.includes(searchQuery) ||
+          productDescription.includes(searchQuery)
 
         return (
           matchesCategory &&
@@ -384,41 +405,38 @@ export default function Shop() {
     )
 
     // ==========================================================
-    // SORT
+    // SORT PRODUCTS
     // ==========================================================
 
     switch (sortBy) {
       case 'price-low':
         result = [...result].sort(
-          (a, b) =>
-            a.price - b.price
+          (a, b) => a.price - b.price
         )
         break
 
       case 'price-high':
         result = [...result].sort(
-          (a, b) =>
-            b.price - a.price
+          (a, b) => b.price - a.price
         )
         break
 
       case 'rating':
         result = [...result].sort(
-          (a, b) =>
-            b.rating - a.rating
+          (a, b) => b.rating - a.rating
         )
         break
 
       default:
         result = [...result].sort(
           (a, b) =>
-            Number(b.id) -
-            Number(a.id)
+            Number(b.id) - Number(a.id)
         )
         break
     }
 
     return result
+
   }, [
     products,
     filters,
@@ -459,33 +477,25 @@ export default function Shop() {
       >
         <h2>{error}</h2>
 
-        <p
-          style={{
-            marginTop: '10px',
-          }}
-        >
-          Make sure the Flask backend is
-          running.
+        <p style={{ marginTop: '10px' }}>
+          Make sure the Flask backend is running.
         </p>
       </div>
     )
   }
 
   // ============================================================
-  // PAGE
+  // SHOP PAGE
   // ============================================================
 
   return (
     <div className="container shop-page">
 
-      {/* ======================================================
-          HEADER
-      ====================================================== */}
+      {/* HEADER */}
 
       <div className="shop-header">
 
         <div>
-
           <h1 className="section-title">
             {searchQuery
               ? `Results for "${searchQuery}"`
@@ -496,7 +506,6 @@ export default function Shop() {
             Showing {filtered.length} of{' '}
             {products.length} results
           </p>
-
         </div>
 
         <div className="shop-header-actions">
@@ -537,25 +546,18 @@ export default function Shop() {
           </select>
 
         </div>
-
       </div>
 
-      {/* ======================================================
-          SHOP LAYOUT
-      ====================================================== */}
+      {/* SHOP LAYOUT */}
 
       <div className="shop-layout">
 
         <FilterSidebar
           filters={filters}
 
-          onCategoryToggle={
-            toggleCategory
-          }
+          onCategoryToggle={toggleCategory}
 
-          onColorToggle={
-            toggleColor
-          }
+          onColorToggle={toggleColor}
 
           onPriceChange={(value) =>
             setFilters((f) => ({
@@ -566,18 +568,14 @@ export default function Shop() {
 
           onClear={clearFilters}
 
-          mobileOpen={
-            mobileFiltersOpen
-          }
+          mobileOpen={mobileFiltersOpen}
 
           onCloseMobile={() =>
             setMobileFiltersOpen(false)
           }
         />
 
-        {/* ====================================================
-            PRODUCTS
-        ==================================================== */}
+        {/* PRODUCTS */}
 
         <div className="shop-grid">
 
@@ -602,9 +600,6 @@ export default function Shop() {
         </div>
 
       </div>
-
     </div>
   )
 }
-
-
